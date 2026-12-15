@@ -1,0 +1,95 @@
+WATTLINE 1.0
+A local menu bar battery monitor for Apple silicon
+
+Open Wattline.app. Click the battery with the wattage to open the panel.
+Right-click to switch between percent and percent with watts. The gear
+also offers percent with time, icon only, Battery Settings and Quit.
+Click outside the panel or press Escape to dismiss it.
+
+POWER
+
+Choose Input, Mac use or Battery to graph it. Pick a maximum window from
+one minute to one hour. History lives in memory until you quit. The
+graph shows the available samples, leaves gaps across sleep and reports
+a time-weighted average, minimum and maximum. The app samples every two
+seconds with the panel open and roughly every twelve seconds otherwise.
+
+• Input is power arriving at the Mac. The charger rating is its offered
+  maximum. Neither value measures AC consumption at the wall.
+• Battery is signed pack power. A plus sign means charging and a minus
+  means the battery is supplying energy, even with a charger connected.
+• Mac use is input minus signed battery power. It includes conversion
+  losses and power sent to accessories. Values round independently.
+• The three top values and charge direction use up to five readings in
+  the last nine seconds. The graph plots individual readings. Voltage
+  and current are instantaneous and can change more quickly.
+• Trend is the slope of remaining mAh over the last 15 minutes, expressed
+  in percentage points of current full capacity per hour. It needs at
+  least three separate controller updates spanning 100 seconds. A power
+  source change or long sampling gap starts a new trend.
+• Time to full or empty comes from the battery controller, with a backup
+  from macOS when available. Treat it as an estimate. Load changes and
+  charging taper make the current trend a poor predictor of completion.
+  Wattline suppresses the 1,200-minute charging fallback observed when
+  the public power API disagreed with the battery controller.
+
+HEALTH
+
+Maximum capacity and condition come from System Information at startup
+and hourly. Cycle count measures cumulative use equivalent to full
+discharges. The design cycle rating is a reference, not a countdown.
+Full charge is the gauge's current usable capacity. Nominal capacity is
+a separate gauge estimate. Design capacity is the original specification.
+Neither raw ratio necessarily matches Apple's maximum capacity estimate.
+Pack records are historical extrema reported by the controller. They
+do not indicate the current temperature or when an extreme occurred.
+
+CHARGER
+
+The check identifies the selected voltage and current profile. Measured
+input voltage and current come from the slower system telemetry report.
+The system meter is an independent instantaneous reading. Small timing
+differences can make it disagree with the calculated Mac use. Missing
+measurements display as a dash.
+
+HARDWARE AND PRIVACY
+
+Read-only access through IOKit, AppleSmartBattery, AppleSmartBatteryPack
+and four AppleSMC sensors. B0AV and B0AC supply pack voltage and current,
+PDTR supplies input and PSTR supplies system power. If direct sensor
+reads fail, Wattline uses available macOS telemetry. Undocumented sensor
+keys and registry fields can change with hardware and macOS releases.
+The app has no network client, privileged helper or login item. It saves
+only the selected menu bar display mode. It does not control charging.
+
+BUILD AND CHECK
+
+Use Apple silicon with macOS 14 or later and Xcode Command Line Tools.
+Run from this source folder. The build is locally ad hoc signed.
+
+./build.sh
+open ../Wattline.app
+
+To run the sensor and state checks on a Mac with a battery, use
+
+clang -c Meter.c -o Meter.o
+swiftc -import-objc-header Meter.h Sensors.swift Tests.swift Meter.o -o Check
+./Check
+
+REFERENCES
+
+Registry access adapted from Isaac Olson's MIT-licensed BatteryBar.
+BatteryBar-LICENSE.txt accompanies the source and app bundle.
+https://github.com/isolson/BatteryBar/blob/3d1f06e57afe92d444d15ab2ec1239fe1a01de3d/BatteryBar/Model/BatteryService.swift
+
+Omarchy power panel
+https://github.com/omacom/omarchy/tree/quattro/shell/plugins/panels/power
+
+Battery registry changes in macOS 27
+https://github.com/XBTDMT/xbt-battery/blob/main/docs/MACOS-27.md
+
+Apple silicon power sensors
+https://github.com/sebhildebrandt/macos-smc/blob/main/docs/smc-keys.md
+
+Apple cycle count reference
+https://support.apple.com/en-us/102888
