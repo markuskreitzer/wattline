@@ -28,11 +28,11 @@ build/Meter.o: Sources/Sensors/Meter.c Sources/Sensors/Meter.h
 	xcrun clang -Wall -Wextra -Werror -c $< -o $@
 
 unit: build/Meter.o
-	xcrun swiftc -warnings-as-errors -import-objc-header Sources/Sensors/Meter.h Sources/Sensors/Sensors.swift Tests/Unit/Tests.swift $< -o build/unit
+	xcrun swiftc -target arm64-apple-macosx$(MACOSX_DEPLOYMENT_TARGET) -warnings-as-errors -import-objc-header Sources/Sensors/Meter.h Sources/Sensors/Sensors.swift Tests/Unit/Tests.swift $< -o build/unit
 	./build/unit
 
 hardware: build/Meter.o
-	xcrun swiftc -import-objc-header Sources/Sensors/Meter.h Sources/Sensors/Sensors.swift Tests/Hardware/Hardware.swift $< -o build/hardware
+	xcrun swiftc -target arm64-apple-macosx$(MACOSX_DEPLOYMENT_TARGET) -import-objc-header Sources/Sensors/Meter.h Sources/Sensors/Sensors.swift Tests/Hardware/Hardware.swift $< -o build/hardware
 	./build/hardware
 
 integration: build

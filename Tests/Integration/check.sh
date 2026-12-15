@@ -7,6 +7,9 @@ trap 'rm -rf "$temp"' EXIT
 [[ $(plutil -extract CFBundleShortVersionString raw "$info") == "$2" ]]
 [[ $(plutil -extract LSMinimumSystemVersion raw "$info") == 14.0 ]]
 [[ $(plutil -extract LSUIElement raw "$info") == true ]]
+minimum=$(xcrun vtool -show-build "$app/Contents/MacOS/Wattline" | awk '$1=="minos" {print $2}')
+[[ "$minimum" == "$(plutil -extract LSMinimumSystemVersion raw "$info")" ]] ||
+    { echo "Mach-O minimum macOS $minimum differs from Info.plist" >&2; exit 1; }
 [[ $(lipo -archs "$app/Contents/MacOS/Wattline") == arm64 ]]
 [[ -s "$app/Contents/Resources/Wattline.icns" ]]
 for file in LICENSE BatteryBar-LICENSE.txt; do cmp "$file" "$app/Contents/Resources/$file"; done

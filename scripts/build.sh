@@ -2,7 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [[ $(uname -m) == arm64 ]] || { echo "Build on Apple silicon using a native shell." >&2; exit 1; }
-export MACOSX_DEPLOYMENT_TARGET=14.0
+MACOSX_DEPLOYMENT_TARGET=$(plutil -extract LSMinimumSystemVersion raw Resources/Info.plist)
+export MACOSX_DEPLOYMENT_TARGET
 temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
 app="$temp/Wattline.app"
@@ -12,7 +13,7 @@ cp LICENSE BatteryBar-LICENSE.txt "$app/Contents/Resources/"
 xcrun swift Resources/Icon.swift "$temp/Wattline.iconset"
 iconutil -c icns -o "$app/Contents/Resources/Wattline.icns" "$temp/Wattline.iconset"
 xcrun clang -arch arm64 -Wall -Wextra -Werror -O2 -c Sources/Sensors/Meter.c -o "$temp/Meter.o"
-xcrun swiftc -O -warnings-as-errors -import-objc-header Sources/Sensors/Meter.h \
+xcrun swiftc -target "arm64-apple-macosx$MACOSX_DEPLOYMENT_TARGET" -O -warnings-as-errors -import-objc-header Sources/Sensors/Meter.h \
     Sources/Sensors/Sensors.swift Sources/UI/Panel.swift Sources/App/main.swift "$temp/Meter.o" \
     -o "$app/Contents/MacOS/Wattline"
 codesign --force --sign - "$app"
