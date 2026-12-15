@@ -1,5 +1,9 @@
 # Wattline
 
+[![CI](https://github.com/markuskreitzer/wattline/actions/workflows/ci.yml/badge.svg)](https://github.com/markuskreitzer/wattline/actions/workflows/ci.yml)
+[![Quality](https://github.com/markuskreitzer/wattline/actions/workflows/quality.yml/badge.svg)](https://github.com/markuskreitzer/wattline/actions/workflows/quality.yml)
+[Releases](https://github.com/markuskreitzer/wattline/releases) · [MIT license](LICENSE) · [Agent guide](AGENTS.md)
+
 A native macOS menu bar monitor for Apple silicon MacBooks. See how much power reaches your Mac, how much it uses, and how much actually goes into the battery.
 
 <p align="center">
@@ -10,18 +14,39 @@ A native macOS menu bar monitor for Apple silicon MacBooks. See how much power r
 
 In the Power screenshot, a 30 W charger delivers **28.9 W**. The Mac uses **13.7 W**, leaving **15.2 W** for the battery. The dip below zero shows a moment when the battery supplied extra power even though the charger stayed connected.
 
-## Build and run
+## Install
 
-Requires Apple silicon, macOS 14 or later, and the Xcode Command Line Tools. Tested on a 14-inch MacBook Pro running macOS 27.2.1.
+Wattline requires an Apple silicon MacBook running macOS 14 or later. The first release is ad hoc signed. Downloaded copies may be blocked by Gatekeeper because they have no Developer ID signature or Apple notarization. Building locally is the recommended path if that happens.
+
+### From source
+
+Install [Apple Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/) with `xcode-select --install` if needed. Run these commands after installation completes.
 
 ```sh
 git clone https://github.com/markuskreitzer/wattline.git
 cd wattline
-./build.sh ./Wattline.app
-open ./Wattline.app
+make install
+open "$HOME/Applications/Wattline.app"
 ```
 
-The build script signs the app locally. This build has no Apple notarization. Wattline runs in the menu bar and leaves the built-in battery indicator and charging settings alone.
+To update, quit Wattline and run `git pull --ff-only` and `make install` in the checkout. To remove it, quit and run `make uninstall`. Set `APP_DIR` to select another installation directory for both commands. Preferences are preserved.
+
+### Homebrew
+
+The [personal tap](https://github.com/markuskreitzer/homebrew-tap) distributes the same ARM64 ZIP as GitHub Releases.
+
+```sh
+brew install --cask markuskreitzer/tap/wattline
+open /Applications/Wattline.app
+```
+
+Quit before running `brew upgrade --cask wattline` or `brew uninstall --cask wattline`. Homebrew handles upgrades on request. Wattline contains no in-app updater.
+
+### Release ZIP
+
+Download the ARM64 ZIP and `SHA256SUMS` from the [same release](https://github.com/markuskreitzer/wattline/releases/latest). In their download directory, run `shasum -a 256 -c SHA256SUMS`. Extract the verified ZIP and move Wattline.app to Applications. To update, quit and replace that copy. Use a single installation method at a time.
+
+The app runs in the menu bar. To start it at login, add the installed app in System Settings under General → Login Items. It leaves the built-in battery indicator and charging settings alone.
 
 ## Using Wattline
 
@@ -43,15 +68,23 @@ Sensor availability varies across Macs and macOS versions. Wattline falls back t
 
 Wattline reads hardware data locally. It makes no network requests, installs no privileged helper, and keeps up to one hour of graph history in memory. Only your menu bar display preference persists across launches.
 
-## Tests
+## Development
 
-Run the sensor and state checks on a Mac with an internal battery.
+| Command | Result |
+| --- | --- |
+| `make build` or `make run` | Build in `build/` or build and launch |
+| `make test` | Test simulated sensor data and the app installation lifecycle |
+| `make hardware` | Check live readings on an actual MacBook |
+| `make format` and `make quality` | Format Swift and check Swift, C, plist and shell files |
+| `make ci` | Run quality checks, tests and ZIP verification |
+| `make package` | Produce an ARM64 archive and SHA-256 manifest in `dist/` |
+| `make clean` | Remove local build products |
 
-```sh
-clang -c Meter.c -o Meter.o
-swiftc -import-objc-header Meter.h Sensors.swift Tests.swift Meter.o -o Check
-./Check
-```
+GitHub Actions tests pushes to main and pull requests on an ARM64 macOS runner. A matching version tag publishes the checked ZIP and checksums. See [AGENTS.md](AGENTS.md) for release instructions and [CHANGELOG.md](CHANGELOG.md) for release notes.
+
+## License
+
+Wattline is available under the [MIT license](LICENSE). The [BatteryBar notice](BatteryBar-LICENSE.txt) accompanies the adapted registry code and every app bundle.
 
 ## Credits
 

@@ -6,3 +6,6 @@
 *.zip
 *.jsonl
 Check
+
+/build/
+/dist/

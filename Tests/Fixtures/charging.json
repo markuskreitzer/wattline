@@ -1,0 +1,13 @@
+{
+  "BatteryInstalled": true,
+  "CurrentCapacity": 50,
+  "ExternalConnected": true,
+  "IsCharging": true,
+  "Voltage": 12000,
+  "InstantAmperage": 1000,
+  "AvgTimeToFull": 120,
+  "CycleCount": 25,
+  "DesignCycleCount9C": 1000,
+  "BatteryData": {"RemainingCapacity": 2500, "FullChargeCapacity": 5000},
+  "PowerTelemetryData": {"SystemPowerIn": 30000, "BatteryPower": 12000, "SystemLoad": 18000}
+}

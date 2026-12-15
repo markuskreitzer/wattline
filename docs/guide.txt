@@ -65,16 +65,9 @@ only the selected menu bar display mode. It does not control charging.
 BUILD AND CHECK
 
 Use Apple silicon with macOS 14 or later and Xcode Command Line Tools.
-Run from this source folder. The build is locally ad hoc signed.
-
-./build.sh
-open ../Wattline.app
-
-To run the sensor and state checks on a Mac with a battery, use
-
-clang -c Meter.c -o Meter.o
-swiftc -import-objc-header Meter.h Sensors.swift Tests.swift Meter.o -o Check
-./Check
+Run make ci from the project root to check and package the app.
+Run make hardware on a MacBook to check live data. See README.md for
+installation, updates and removal.
 
 REFERENCES
 
